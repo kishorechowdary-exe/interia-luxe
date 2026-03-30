@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTERIA LUXE — AI Interior Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ════════════════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════════════════ */
+:root {
+  --accent:       #ff6b1a;
+  --accent-dim:   #e05500;
+  --accent-light: #ff9a5c;
+  --accent-glow:  rgba(255,107,26,0.40);
+  --gold:         #ffb347;
+  --sage:         #ff8c42;
+  --danger:       #ff4444;
+
+  --pill: 9999px;
+  --r-xs: 10px; --r-sm: 14px; --r-md: 20px;
+  --r-lg: 28px; --r-xl: 38px;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── DARK — Pure Black & Vivid Orange ── */
+[data-theme="dark"] {
+  --bg:           #000000;
+  --bg-surface:   #080808;
+  --bg-elevated:  #0f0f0f;
+
+  --card-bg:      #111111;
+  --card-border:  rgba(255,107,26,0.18);
+  --card-bg-2:    #0d0d0d;
+  --card-bg-hover:#161616;
+
+  /* Typography */
+  --t1:  #ffffff;
+  --t2:  #ffe8d6;
+  --t3:  #c08060;
+  --t4:  #6a4030;
+  --t5:  rgba(255,120,50,0.07);
+
+  /* UI */
+  --divider:    rgba(255,100,30,0.12);
+  --nav-bg:     #000000;
+  --input-bg:   #0d0d0d;
+  --sel-fill:   rgba(255,107,26,0.16);
+  --sel-stroke: rgba(255,107,26,0.60);
+  --sel-glow:   0 0 0 3px rgba(255,107,26,0.14), 0 0 36px rgba(255,107,26,0.28);
+  --scrollbar:  rgba(255,107,26,0.15);
+  --shadow:   rgba(0,0,0,0.60);
+
+  /* Orbs */
+  --orb-a: rgba(255,80,0,0.28);
+  --orb-b: rgba(255,140,20,0.18);
+  --orb-c: rgba(200,50,0,0.14);
+  --orb-d: rgba(255,180,60,0.10);
+}
+
+/* ── LIGHT — Bright White & Orange ── */
+[data-theme="light"] {
+  --bg:           #fff8f4;
+  --bg-surface:   #fff2ea;
+  --bg-elevated:  #ffffff;
+
+  --card-bg:      #ffffff;
+  --card-border:  rgba(255,107,26,0.18);
+  --card-bg-2:    #fdf5ef;
+  --card-bg-hover:#fff0e6;
+
+  --t1:  #0a0500;
+  --t2:  #2a1000;
+  --t3:  #804020;
+  --t4:  #b07050;
+  --t5:  rgba(180,80,20,0.07);
+
+  --divider:    rgba(200,100,40,0.14);
+  --nav-bg:     #fff8f4;
+  --input-bg:   #fff0e6;
+  --sel-fill:   rgba(255,107,26,0.12);
+  --sel-stroke: rgba(255,107,26,0.50);
+  --sel-glow:   0 0 0 3px rgba(255,107,26,0.10), 0 0 24px rgba(255,107,26,0.20);
+  --scrollbar:  rgba(200,100,40,0.18);
+  --shadow:   rgba(180,80,20,0.12);
+
+  --orb-a: rgba(255,100,20,0.16);
+  --orb-b: rgba(255,160,40,0.12);
+  --orb-c: rgba(220,60,0,0.09);
+  --orb-d: rgba(255,200,80,0.09);
+}
+
+/* ════════════════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Mono', ui-monospace, monospace;
+  background: var(--bg);
+  color: var(--t2);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.5s var(--ease-out), color 0.4s;
+}
+
+/* ════════════════════════════════════════════════════
+   AMBIENT ORBS
+════════════════════════════════════════════════════ */
+#orbs {
+  position: fixed; inset: 0;
+  pointer-events: none; overflow: hidden;
+  z-index: 0;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+  transition: background 0.6s;
+}
+.orb-a {
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, var(--orb-a), transparent 68%);
+  top: -250px; left: -200px;
+  animation: driftA 20s ease-in-out infinite alternate;
+}
+.orb-b {
+  width: 650px; height: 650px;
+  background: radial-gradient(circle, var(--orb-b), transparent 68%);
+  bottom: -180px; right: -160px;
+  animation: driftB 26s ease-in-out infinite alternate;
+}
+.orb-c {
+  width: 480px; height: 480px;
+  background: radial-gradient(circle, var(--orb-c), transparent 68%);
+  top: 38%; left: 42%;
+  transform: translate(-50%,-50%);
+  animation: driftC 32s ease-in-out infinite alternate;
+}
+.orb-d {
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, var(--orb-d), transparent 68%);
+  top: 5%; right: 15%;
+  animation: driftD 22s ease-in-out infinite alternate;
+}
+@keyframes driftA { to { transform: translate(70px,56px); } }
+@keyframes driftB { to { transform: translate(-56px,-44px); } }
+@keyframes driftC { to { transform: translate(-44%,-56%); } }
+@keyframes driftD { to { transform: translate(-34px,44px); } }
+
+/* ════════════════════════════════════════════════════
+   CARD — Clean Solid Style (no glass)
+════════════════════════════════════════════════════ */
+.gl {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 8px 32px var(--shadow);
+  overflow: hidden;
+  transition: background 0.4s var(--ease-out), border-color 0.3s, box-shadow 0.3s;
+}
+.gl::before { display: none; }
+.gl::after  { display: none; }
+.gl > * { position: relative; z-index: 1; }
+
+/* ════════════════════════════════════════════════════
+   NAV
+════════════════════════════════════════════════════ */
+nav {
+  position: sticky; top: 0; z-index: 500;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 48px; height: 62px;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--card-border);
+  box-shadow: 0 1px 0 var(--card-border), 0 4px 24px var(--shadow);
+  transition: background 0.5s var(--ease-out), border-color 0.3s;
+}
+
+/* ── after nav border shimmer ── */
+nav::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 15%; right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ff6b1a, #ffb347, transparent);
+  opacity: 0.55;
+}
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.42rem; font-weight: 700;
+  letter-spacing: 8px; text-transform: uppercase;
+  color: var(--t1);
+  user-select: none;
+}
+.logo em { font-style: normal; color: var(--accent); }
+
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+.nav-chip {
+  font-size: 9.5px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--t4); padding: 6px 16px; border-radius: var(--pill);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+/* Theme toggle */
+#theme-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: none; cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  box-shadow: 0 4px 18px var(--shadow);
+  color: var(--t2);
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.3s, background 0.3s;
+}
+#theme-btn:hover {
+  transform: rotate(28deg) scale(1.14);
+  box-shadow: 0 6px 28px rgba(224,120,69,0.40);
+  background: var(--card-bg-hover);
+}
+.icon-moon { display: block; }
+.icon-sun  { display: none;  }
+[data-theme="light"] .icon-moon { display: none;  }
+[data-theme="light"] .icon-sun  { display: block; }
+
+/* ════════════════════════════════════════════════════
+   HERO
+════════════════════════════════════════════════════ */
+.page { position: relative; z-index: 1; }
+
+.hero {
+  display: grid; grid-template-columns: 1fr 1fr;
+  padding: 58px 48px 32px;
+  gap: 64px; align-items: end;
+}
+
+.hero-headline { }
+.hero-headline h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 4.6vw, 5rem);
+  font-weight: 300; line-height: 1.04;
+  letter-spacing: -1.5px; margin-bottom: 20px;
+  color: var(--t1);
+}
+.hero-headline h1 em {
+  font-style: italic; color: var(--accent);
+  background: linear-gradient(135deg, #ff6b1a, #ffb347, #ff4500);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-headline p {
+  font-size: 11.5px; color: var(--t3);
+  line-height: 2; max-width: 380px;
+  letter-spacing: 0.3px;
+}
+
+/* How it works */
+.how { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.how-title {
+  font-size: 9.5px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--t4); margin-bottom: 8px;
+}
+.how-step { display: flex; align-items: center; gap: 14px; }
+.how-num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  font-size: 11px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+}
+.how-num.active {
+  background: var(--sel-fill); border: 1px solid var(--sel-stroke);
+  color: var(--accent); box-shadow: 0 0 16px rgba(224,120,69,0.25);
+}
+.how-num.idle {
+  background: var(--card-bg); border: 1px solid var(--card-border); color: var(--t4);
+}
+.how-text { font-size: 11.5px; color: var(--t3); line-height: 1.5; }
+
+/* ════════════════════════════════════════════════════
+   MAIN LAYOUT
+════════════════════════════════════════════════════ */
+.main {
+  display: grid; grid-template-columns: 1fr 440px;
+  gap: 16px; padding: 16px 48px 60px;
+}
+
+/* ════════════════════════════════════════════════════
+   LEFT PANEL
+════════════════════════════════════════════════════ */
+.panel-left {
+  border-radius: var(--r-xl);
+  padding: 36px 40px;
+}
+
+.sec-label {
+  font-size: 9.5px; letter-spacing: 3.5px; text-transform: uppercase;
+  color: var(--t4); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 14px;
+}
+.sec-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--divider), transparent);
+}
+
+/* ── Upload zone ── */
+.upload-zone {
+  border: 1.5px dashed var(--card-border);
+  background: var(--input-bg);
+  border-radius: var(--r-lg);
+  aspect-ratio: 16/9;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; overflow: hidden;
+  margin-bottom: 28px;
+  transition: all 0.35s var(--ease-out);
+}
+.upload-zone::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(224,120,69,0.06), transparent 60%);
+  opacity: 0; transition: opacity 0.35s;
+  pointer-events: none;
+}
+.upload-zone:hover {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 0 48px rgba(224,120,69,0.07),
+    0 0 0 1.5px rgba(224,120,69,0.22);
+  transform: scale(1.004);
+}
+.upload-zone:hover::before { opacity: 1; }
+.upload-zone.drag {
+  border-color: var(--accent);
+  transform: scale(1.012);
+  box-shadow: inset 0 0 60px rgba(224,120,69,0.12), 0 0 0 2px var(--accent);
+}
+.upload-zone img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: calc(var(--r-lg) - 2px);
+}
+.upload-overlay {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: rgba(0,0,0,0.46); 
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.28s;
+}
+.upload-zone:hover .upload-overlay { opacity: 1; }
+
+.upload-placeholder {
+  text-align: center; pointer-events: none;
+  position: relative; z-index: 2;
+}
+.upload-ico {
+  width: 56px; height: 56px; border-radius: var(--r-sm);
+  margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.upload-placeholder h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem; font-weight: 400;
+  margin-bottom: 6px; color: var(--t2);
+}
+.upload-placeholder p { font-size: 10.5px; color: var(--t4); letter-spacing: 0.3px; }
+.change-photo {
+  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.30);
+  padding: 9px 24px; border-radius: var(--pill); cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase; color: #fff;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.36);
+}
+
+/* ── Style grid ── */
+.style-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 10px; margin-bottom: 26px;
+}
+
+.style-card {
+  padding: 14px 8px; border-radius: var(--r-md);
+  cursor: pointer; text-align: center;
+  font-family: 'DM Mono', monospace;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 6px 20px var(--shadow);
+  transition: all 0.24s var(--ease-out);
+  position: relative; overflow: hidden;
+  color: var(--t2);
+}
+/* Specular ridge — removed */
+.style-card::before { display: none; }
+.style-card:hover {
+  transform: translateY(-5px) scale(1.03);
+  background: var(--card-bg-hover);
+  border-color: var(--accent);
+  box-shadow: 0 18px 48px var(--shadow);
+}
+.style-card.active {
+  background: var(--sel-fill);
+  border-color: var(--sel-stroke);
+  box-shadow: var(--sel-glow);
+}
+.style-icon {
+  font-size: 18px; display: block; margin-bottom: 8px;
+  color: var(--t4); line-height: 1;
+  transition: color 0.2s;
+}
+.style-card.active .style-icon { color: var(--accent); }
+.style-name {
+  font-size: 9.5px; letter-spacing: 0.5px; text-transform: uppercase;
+  line-height: 1.35; color: var(--t4);
+  transition: color 0.2s;
+}
+.style-card.active .style-name { color: var(--accent); }
+
+/* ── Room pills ── */
+.room-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;
+}
+.room-pill {
+  padding: 9px 18px; border-radius: var(--pill);
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; color: var(--t4);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 4px 14px var(--shadow);
+  position: relative; overflow: hidden;
+  transition: all 0.22s var(--ease-out);
+}
+.room-pill::before { display: none; }
+.room-pill:hover {
+  transform: translateY(-2px);
+  background: var(--card-bg-hover);
+  border-color: var(--accent);
+  color: var(--t2);
+  box-shadow: 0 10px 28px var(--shadow);
+}
+.room-pill.active {
+  background: var(--sel-fill);
+  border-color: var(--sel-stroke);
+  color: var(--accent);
+  box-shadow: var(--sel-glow);
+}
+
+/* ════════════════════════════════════════════════════
+   GENERATE BUTTON
+════════════════════════════════════════════════════ */
+.gen-btn {
+  width: 100%; padding: 18px 24px;
+  border: none; border-radius: var(--pill); cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  letter-spacing: 3.5px; text-transform: uppercase;
+  color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(90deg, #8b1a00, #ff6b1a, #ffb347, #ff6b1a, #8b1a00);
+  background-size: 280% 100%;
+  animation: btnFlow 5s ease-in-out infinite;
+  box-shadow:
+    inset 0  2px  0  rgba(255,255,255,0.28),
+    inset 0 -1.5px 0 rgba(0,0,0,0.30),
+    0 12px 44px -6px rgba(255,107,26,0.55),
+    0  2px 12px -4px rgba(255,107,26,0.35);
+  transition: transform 0.28s var(--ease-spring), box-shadow 0.28s;
+}
+@keyframes btnFlow {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+/* Prismatic top edge */
+.gen-btn::before {
+  content: '';
+  position: absolute; top: 0; left: 6%; right: 6%; height: 1.5px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,0.20) 10%,
+    rgba(255,255,255,0.90) 30%,
+    rgba(255,255,255,1.00) 50%,
+    rgba(255,255,255,0.90) 70%,
+    rgba(255,255,255,0.20) 90%,
+    transparent 100%
+  );
+  pointer-events: none; z-index: 3;
+}
+/* Shimmer sweep */
+.gen-btn::after {
+  content: '';
+  position: absolute; inset-block: 0; left: -80%; width: 50%;
+  background: linear-gradient(110deg, transparent, rgba(255,255,255,0.22), transparent);
+  transform: skewX(-14deg);
+  animation: btnShimmer 3.4s ease-in-out infinite;
+  pointer-events: none; z-index: 2;
+}
+@keyframes btnShimmer {
+  0%   { left: -80%; opacity: 0; }
+  10%  { opacity: 1; }
+  60%  { left: 130%; opacity: 1; }
+  61%  { opacity: 0; }
+  100% { left: 130%; opacity: 0; }
+}
+.gen-btn span { position: relative; z-index: 4; text-shadow: 0 1px 10px rgba(0,0,0,0.28); }
+.gen-btn:hover {
+  transform: translateY(-3px) scale(1.01);
+  animation: btnFlow 2s ease-in-out infinite;
+  box-shadow:
+    inset 0  2px  0  rgba(255,255,255,0.30),
+    inset 0 -1.5px 0 rgba(0,0,0,0.22),
+    0 18px 56px -4px rgba(255,107,26,0.70),
+    0  4px 20px -4px rgba(255,107,26,0.50);
+}
+.gen-btn:active { transform: translateY(1px) scale(0.99); }
+.gen-btn:disabled {
+  opacity: 0.38; cursor: not-allowed;
+  transform: none; animation: none;
+  box-shadow: none;
+}
+
+/* ════════════════════════════════════════════════════
+   RIGHT PANEL
+════════════════════════════════════════════════════ */
+.panel-right {
+  border-radius: var(--r-xl); padding: 30px 26px;
+  position: sticky; top: 74px;
+  max-height: calc(100vh - 106px); overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent;
+}
+.panel-right::-webkit-scrollbar { width: 3px; }
+.panel-right::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 3px; }
+
+/* Empty state */
+.state-empty {
+  min-height: 380px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  position: relative; z-index: 2;
+}
+.empty-icon-wrap {
+  width: 80px; height: 80px; border-radius: var(--r-sm);
+  margin: 0 auto 22px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  box-shadow: 0 10px 28px var(--shadow);
+}
+.state-empty h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.35rem; font-weight: 300; color: var(--t4); margin-bottom: 8px;
+}
+.state-empty p { font-size: 11px; color: var(--t5); line-height: 1.7; }
+
+/* Loading */
+.state-loading {
+  display: none; text-align: center; padding: 48px 12px;
+  position: relative; z-index: 2;
+}
+.state-loading.vis { display: block; }
+
+.spin-ring {
+  width: 48px; height: 48px; margin: 0 auto 20px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.07);
+  border-top-color: var(--accent);  animation: spin 0.88s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.prog-track { height: 3px; background: var(--t5); border-radius: 3px; margin: 20px 0; overflow: hidden; }
+.prog-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, #ff4500, #ff6b1a, #ffb347, #ff6b1a, #ff4500);
+  background-size: 200%;
+  animation: progShimmer 1.7s ease infinite;
+}
+@keyframes progShimmer { 0% { background-position:200% } 100% { background-position:-200% } }
+
+.state-loading h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.45rem; font-weight: 300; color: var(--t1); margin-bottom: 5px;
+}
+.state-loading > p { font-size: 11px; color: var(--t3); letter-spacing: 1px; }
+
+.step-list {
+  margin-top: 20px; padding: 14px 16px; border-radius: var(--r-md);
+  background: var(--card-bg); border: 1px solid var(--card-border);
+   text-align: left;
+  box-shadow: 
+}
+.step-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 0; font-size: 11px; color: var(--t3);
+  opacity: 0.28; transition: opacity 0.5s, color 0.3s;
+}
+.step-item.on  { opacity: 1; color: var(--t2); }
+.step-item.done{ opacity: 1; color: var(--sage); }
+.step-ico { width: 16px; text-align: center; }
+
+/* Results */
+.state-results { display: none; position: relative; z-index: 2; }
+.state-results.vis { display: block; }
+
+.result-head {
+  margin-bottom: 20px; padding-bottom: 18px;
+  border-bottom: 1px solid var(--divider);
+}
+.result-head h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.7rem; font-weight: 300; color: var(--t1); margin-bottom: 10px;
+}
+.result-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent); background: var(--sel-fill);
+  border: 1px solid var(--sel-stroke);
+  padding: 4px 14px; border-radius: var(--pill);
+}
+
+/* Result cards */
+.rcard {
+  border-radius: var(--r-md); padding: 16px 18px; margin-bottom: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 6px 22px var(--shadow);
+  position: relative; overflow: hidden;
+  transition: transform 0.22s var(--ease-out), box-shadow 0.22s;
+}
+.rcard::before { display: none; }
+.regen-btn::before { display: none; }
+.rcard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px var(--shadow);
+}
+.rcard-title {
+  font-size: 9.5px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--t4); margin-bottom: 10px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--divider);
+}
+.rcard-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem; line-height: 1.9; color: var(--t3); font-weight: 300;
+  position: relative; z-index: 1;
+}
+
+/* Palette */
+.palette { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; position: relative; z-index: 1; }
+.swatch-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.swatch {
+  width: 46px; height: 46px; border-radius: var(--r-sm);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+  transition: transform 0.22s var(--ease-spring); cursor: default;
+}
+.swatch:hover { transform: scale(1.14) translateY(-2px); }
+.swatch-name { font-size: 9px; color: var(--t4); text-align: center; max-width: 52px; line-height: 1.3; }
+
+/* Furniture */
+.furn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; position: relative; z-index: 1; }
+.furn-card {
+  padding: 13px; border-radius: var(--r-sm);
+  background: var(--card-bg-2); border: 1px solid var(--card-border);
+  transition: all 0.22s;
+}
+.furn-card:hover { background: var(--card-bg); }
+.furn-name { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; color: var(--t2); margin-bottom: 4px; }
+.furn-desc { font-size: 10px; color: var(--t4); line-height: 1.55; }
+
+/* Mood chips */
+.mood-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; position: relative; z-index: 1; }
+.mood-chip {
+  padding: 5px 14px; border-radius: var(--pill); font-size: 9.5px;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--t4);
+  background: var(--card-bg-2); border: 1px solid var(--card-border);
+}
+
+/* Tips */
+.tips-list { list-style: none; margin-top: 10px; position: relative; z-index: 1; }
+.tips-list li {
+  display: flex; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem; line-height: 1.7; color: var(--t3);
+}
+.tips-list li:last-child { border-bottom: none; }
+.tip-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); flex-shrink: 0; margin-top: 4px; }
+
+/* Regen */
+.regen-btn {
+  width: 100%; padding: 13px; border-radius: var(--pill); margin-top: 16px;
+  font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+  cursor: pointer; color: var(--t4);
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  box-shadow: 0 4px 14px var(--shadow);
+  position: relative; overflow: hidden;
+  transition: all 0.24s var(--ease-out);
+}
+.regen-btn:hover {
+  background: var(--card-bg-hover); color: var(--accent);
+  border-color: var(--sel-stroke);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px var(--shadow);
+}
+
+/* Error */
+.error-box {
+  display: none; margin-top: 14px; padding: 14px 18px;
+  background: rgba(224,85,69,0.09); border: 1px solid rgba(224,85,69,0.32);
+  border-radius: var(--r-md); font-size: 11.5px; color: var(--danger);
+  line-height: 1.65;
+}
+.error-box.vis { display: block; }
+
+#file-input { display: none; }
+
+/* ════════════════════════════════════════════════════
+   ANIMATIONS
+════════════════════════════════════════════════════ */
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.state-results.vis .rcard { animation: slideUp 0.42s var(--ease-out) both; }
+.state-results.vis .rcard:nth-child(2) { animation-delay: .04s; }
+.state-results.vis .rcard:nth-child(3) { animation-delay: .08s; }
+.state-results.vis .rcard:nth-child(4) { animation-delay: .12s; }
+.state-results.vis .rcard:nth-child(5) { animation-delay: .16s; }
+.state-results.vis .rcard:nth-child(6) { animation-delay: .20s; }
+.state-results.vis .rcard:nth-child(7) { animation-delay: .24s; }
+.state-results.vis .rcard:nth-child(8) { animation-delay: .28s; }
+
+/* ════════════════════════════════════════════════════
+   GLOBAL TRANSITIONS
+════════════════════════════════════════════════════ */
+* { transition:
+  background-color 0.38s var(--ease-out),
+  border-color     0.32s,
+  box-shadow       0.32s var(--ease-out),
+  color            0.28s,
+  opacity          0.28s;
+}
+/* Exclude animated elements */
+.gen-btn, .spin-ring, .prog-fill,
+.orb-a, .orb-b, .orb-c, .orb-d,
+.style-card:hover, .room-pill:hover {
+  transition: none !important;
+}
+.gen-btn   { transition: transform 0.28s var(--ease-spring), box-shadow 0.28s !important; }
+.style-card{ transition: all 0.24s var(--ease-out) !important; }
+.room-pill { transition: all 0.22s var(--ease-out) !important; }
+
+/* ════════════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  nav { padding: 0 22px; }
+  .hero { grid-template-columns: 1fr; padding: 36px 22px 20px; }
+  .how { display: none; }
+  .main { grid-template-columns: 1fr; padding: 12px 22px 44px; }
+  .panel-left { padding: 26px 22px; }
+  .panel-right { position: static; max-height: none; }
+  .style-grid { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 480px) {
+  .style-grid { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient orbs -->
+<div id="orbs">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+  <div class="orb orb-d"></div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <div class="logo">INTER<em>I</em>A LUXE</div>
+  <div class="nav-right">
+    <span class="nav-chip">AI Design Studio</span>
+    <button id="theme-btn" onclick="toggleTheme()">
+      <span class="icon-moon">☀️</span>
+      <span class="icon-sun">🌙</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-headline">
+      <h1>Reimagine your<br><em>living space</em><br>with AI.</h1>
+      <p>Upload a photo of any room, choose your Indian design aesthetic, and receive an AI-generated redesign — complete with colour palettes, curated furniture, and expert tips.</p>
+    </div>
+    <div class="how">
+      <p class="how-title">How it works</p>
+      <div class="how-step">
+        <div class="how-num active">1</div>
+        <div class="how-text">Upload a photo of your room</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num idle">2</div>
+        <div class="how-text">Choose a design style & room type</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num idle">3</div>
+        <div class="how-text">Receive your AI-curated concept</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- LEFT -->
+    <div class="gl panel-left">
+
+      <div class="sec-label">01 — Upload Room Photo</div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <div class="upload-placeholder" id="upload-placeholder">
+          <div class="upload-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--t4)">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <h3>Drop your room photo here</h3>
+          <p>or click to browse &nbsp;·&nbsp; JPG, PNG, WEBP</p>
+        </div>
+        <img id="preview-img" style="display:none" alt="Room preview">
+        <div class="upload-overlay">
+          <button class="change-photo">Change Photo</button>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept="image/*">
+
+      <div class="sec-label">02 — Design Style</div>
+      <div class="style-grid">
+        <button class="style-card active" data-style="Royal Rajasthani with ornate arches, vibrant jewel tones, hand-carved wooden furniture, and intricate mirror inlay work"><span class="style-icon">◈</span><span class="style-name">Royal Rajasthani</span></button>
+        <button class="style-card" data-style="Kerala Traditional with rich teak wood interiors, sloped ceilings, antique brass lamps, and earthy terracotta tones"><span class="style-icon">◯</span><span class="style-name">Kerala Heritage</span></button>
+        <button class="style-card" data-style="Mughal Grandeur with arched doorways, marble inlay floors, rich silk drapes, and gold-leaf accents"><span class="style-icon">◇</span><span class="style-name">Mughal Grandeur</span></button>
+        <button class="style-card" data-style="Contemporary Indian Fusion blending modern minimalism with traditional Indian crafts, block prints, and warm earthy neutrals"><span class="style-icon">⬡</span><span class="style-name">Modern Indian</span></button>
+        <button class="style-card" data-style="Bohemian Indian with colorful dhurrie rugs, macramé wall hangings, brass artifacts, and layered ethnic textiles"><span class="style-icon">✿</span><span class="style-name">Boho Indian</span></button>
+        <button class="style-card" data-style="South Indian Temple Style with dark rosewood furniture, brass diyas, kolam-inspired patterns, and black granite flooring"><span class="style-icon">❄</span><span class="style-name">South Indian</span></button>
+        <button class="style-card" data-style="Haveli Courtyard style with ornamental jali screens, lime-washed walls, terracotta pots, and mosaic tile floors"><span class="style-icon">▣</span><span class="style-name">Haveli Courtyard</span></button>
+        <button class="style-card" data-style="Mumbai Art Deco Indian with curved cane furniture, pastel walls, rattan chairs, and Indo-colonial accent pieces"><span class="style-icon">〜</span><span class="style-name">Indo Art Deco</span></button>
+      </div>
+
+      <div class="sec-label">03 — Room Type</div>
+      <div class="room-row">
+        <button class="room-pill active" data-room="Living Room">Living Room</button>
+        <button class="room-pill" data-room="Bedroom">Bedroom</button>
+        <button class="room-pill" data-room="Kitchen">Kitchen</button>
+        <button class="room-pill" data-room="Home Office">Home Office</button>
+        <button class="room-pill" data-room="Dining Room">Dining Room</button>
+        <button class="room-pill" data-room="Bathroom">Bathroom</button>
+      </div>
+
+      <button class="gen-btn" id="gen-btn" onclick="generate()">
+        <span>✦&nbsp;&nbsp;Generate Design Concept</span>
+      </button>
+      <div class="error-box" id="error-box"></div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="gl panel-right">
+
+      <div class="state-empty" id="state-empty">
+        <div class="empty-icon-wrap">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" style="color:var(--t4)">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <h3>Your design awaits</h3>
+        <p>Upload a room photo &amp; hit generate<br>to receive your AI concept</p>
+      </div>
+
+      <div class="state-loading" id="state-loading">
+        <div class="spin-ring"></div>
+        <h3>Crafting your vision</h3>
+        <p>Analysing space &amp; generating concept</p>
+        <div class="prog-track"><div class="prog-fill"></div></div>
+        <div class="step-list">
+          <div class="step-item on"  id="step-1"><span class="step-ico">◎</span>Analysing room dimensions &amp; light</div>
+          <div class="step-item"     id="step-2"><span class="step-ico">◎</span>Identifying existing style elements</div>
+          <div class="step-item"     id="step-3"><span class="step-ico">◎</span>Curating colour palette</div>
+          <div class="step-item"     id="step-4"><span class="step-ico">◎</span>Selecting furniture &amp; materials</div>
+          <div class="step-item"     id="step-5"><span class="step-ico">◎</span>Writing design narrative</div>
+        </div>
+      </div>
+
+      <div class="state-results" id="state-results"></div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── State ── */
+let selectedStyle = 'Royal Rajasthani with ornate arches, vibrant jewel tones, hand-carved wooden furniture, and intricate mirror inlay work';
+let selectedRoom  = 'Living Room';
+let imageB64 = null, imageMime = 'image/jpeg';
+
+/* ── Theme ── */
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+  html.dataset.theme = next;
+  localStorage.setItem('interia-theme', next);
+}
+const storedTheme = localStorage.getItem('interia-theme');
+if (storedTheme) document.documentElement.dataset.theme = storedTheme;
+
+/* ── Style cards ── */
+document.querySelectorAll('.style-card').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.style-card').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedStyle = btn.dataset.style;
+  });
+});
+
+/* ── Room pills ── */
+document.querySelectorAll('.room-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.room-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRoom = btn.dataset.room;
+  });
+});
+
+/* ── File upload ── */
+document.getElementById('file-input').addEventListener('change', e => {
+  if (e.target.files[0]) readFile(e.target.files[0]);
+});
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', ()  => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) readFile(f);
+});
+
+function readFile(file) {
+  imageMime = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = e => {
+    imageB64 = e.target.result.split(',')[1];
+    document.getElementById('preview-img').src = e.target.result;
+    document.getElementById('preview-img').style.display = 'block';
+    document.getElementById('upload-placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Steps animation ── */
+function animateSteps() {
+  const steps = ['step-1','step-2','step-3','step-4','step-5'];
+  let i = 0;
+  return setInterval(() => {
+    if (i > 0) {
+      const prev = document.getElementById(steps[i - 1]);
+      prev.classList.remove('on'); prev.classList.add('done');
+      prev.querySelector('.step-ico').textContent = '✓';
+    }
+    if (i < steps.length) {
+      document.getElementById(steps[i]).classList.add('on'); i++;
+    }
+  }, 920);
+}
+
+/* ── Generate ── */
+async function generate() {
+  if (!imageB64) { showError('Please upload a room photo first.'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+
+  /* Reset steps */
+  ['step-1','step-2','step-3','step-4','step-5'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('on', 'done');
+    el.querySelector('.step-ico').textContent = '◎';
+  });
+  document.getElementById('step-1').classList.add('on');
+
+  /* Show loading */
+  document.getElementById('state-empty').style.display   = 'none';
+  document.getElementById('error-box').classList.remove('vis');
+  document.getElementById('state-loading').classList.add('vis');
+  document.getElementById('state-results').classList.remove('vis');
+
+  const interval = animateSteps();
+
+  const prompt = `You are a world-class Indian interior designer. Analyse this ${selectedRoom} photo and create a comprehensive redesign in the ${selectedStyle} style.
+
+Respond ONLY with a valid JSON object — no markdown, no backticks, no preamble:
+{
+  "design_title": "Poetic 4-6 word title for the concept",
+  "overview": "2-3 sentence vision narrative in evocative design language",
+  "current_analysis": "2 sentences analysing current room — space, light, furniture, issues",
+  "color_palette": [
+    {"hex": "#hex", "name": "Colour name", "usage": "Specific usage advice"},
+    {"hex": "#hex", "name": "Colour name", "usage": "Specific usage advice"},
+    {"hex": "#hex", "name": "Colour name", "usage": "Specific usage advice"},
+    {"hex": "#hex", "name": "Colour name", "usage": "Specific usage advice"},
+    {"hex": "#hex", "name": "Colour name", "usage": "Specific usage advice"}
+  ],
+  "key_furniture": [
+    {"name": "Item name", "description": "Material, finish, and placement advice"},
+    {"name": "Item name", "description": "Material, finish, and placement advice"},
+    {"name": "Item name", "description": "Material, finish, and placement advice"},
+    {"name": "Item name", "description": "Material, finish, and placement advice"}
+  ],
+  "materials_textures": "2 sentences on materials, textures, finishes",
+  "lighting_plan": "2 sentences on lighting strategy and fixture types",
+  "design_tips": ["Actionable tip 1","Actionable tip 2","Actionable tip 3","Actionable tip 4"],
+  "mood_words": ["word1","word2","word3","word4","word5"]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4096,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: imageMime, data: imageB64 } },
+            { type: 'text', text: prompt }
+          ]
+        }]
+      })
+    });
+
+    clearInterval(interval);
+    ['step-1','step-2','step-3','step-4','step-5'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('on'); el.classList.add('done');
+      el.querySelector('.step-ico').textContent = '✓';
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+    const raw    = data.content.map(b => b.text || '').join('');
+    const result = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    renderResults(result);
+
+  } catch (err) {
+    clearInterval(interval);
+    document.getElementById('state-loading').classList.remove('vis');
+    document.getElementById('state-empty').style.display = 'flex';
+    showError('Something went wrong: ' + err.message);
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ── Render results ── */
+function renderResults(r) {
+  document.getElementById('state-loading').classList.remove('vis');
+
+  const palette = (r.color_palette || []).map(c => `
+    <div class="swatch-wrap">
+      <div class="swatch" style="background:${c.hex}" title="${c.usage}"></div>
+      <div class="swatch-name">${c.name}</div>
+    </div>`).join('');
+
+  const furniture = (r.key_furniture || []).map(f => `
+    <div class="furn-card">
+      <div class="furn-name">${f.name}</div>
+      <div class="furn-desc">${f.description}</div>
+    </div>`).join('');
+
+  const tips = (r.design_tips || []).map((t, i) => `
+    <li><span class="tip-num">0${i + 1}</span>${t}</li>`).join('');
+
+  const mood = (r.mood_words || []).map(w => `<span class="mood-chip">${w}</span>`).join('');
+
+  document.getElementById('state-results').innerHTML = `
+    <div class="result-head">
+      <h2>${r.design_title}</h2>
+      <span class="result-badge">✦ ${selectedRoom} &nbsp;·&nbsp; AI Concept</span>
+    </div>
+    <div class="rcard"><div class="rcard-title">Design Vision</div><div class="rcard-text">${r.overview}</div></div>
+    <div class="rcard"><div class="rcard-title">Current Space Analysis</div><div class="rcard-text">${r.current_analysis}</div></div>
+    <div class="rcard"><div class="rcard-title">Mood &amp; Atmosphere</div><div class="mood-row">${mood}</div></div>
+    <div class="rcard"><div class="rcard-title">Colour Palette</div><div class="palette">${palette}</div></div>
+    <div class="rcard"><div class="rcard-title">Materials &amp; Textures</div><div class="rcard-text">${r.materials_textures}</div></div>
+    <div class="rcard"><div class="rcard-title">Key Furniture Pieces</div><div class="furn-grid">${furniture}</div></div>
+    <div class="rcard"><div class="rcard-title">Lighting Strategy</div><div class="rcard-text">${r.lighting_plan}</div></div>
+    <div class="rcard"><div class="rcard-title">Designer Tips</div><ul class="tips-list">${tips}</ul></div>
+    <button class="regen-btn" onclick="generate()">↻ &nbsp;Regenerate Concept</button>`;
+
+  document.getElementById('state-results').classList.add('vis');
+}
+
+/* ── Error ── */
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  box.textContent = msg; box.classList.add('vis');
+}
+</script>
+</body>
+</html>
